@@ -32,7 +32,7 @@ public class Category {
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
-    @JsonIgnoreProperties("category")
+    @com.fasterxml.jackson.annotation.JsonIgnore
     private List<MenuItem> menuItems = new ArrayList<>();
 
     public Category() {}
