@@ -26,3 +26,7 @@
 # OS specific files
 .DS_Store
 Thumbs.db
+
+# Database SQL scripts (tam thoi khong day len Git de test)
+database/
+*.sql
