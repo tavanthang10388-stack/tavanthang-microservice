@@ -5,6 +5,8 @@
 # Frontend build & dependencies
 **/node_modules/
 **/dist/
+**/.vite/
+.impeccable/
 
 # Log files
 *.log
