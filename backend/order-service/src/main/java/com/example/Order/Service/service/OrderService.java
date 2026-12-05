@@ -4,6 +4,7 @@ import com.example.Order.Service.client.MenuClient;
 import com.example.Order.Service.dto.MenuItemResponse;
 import com.example.Order.Service.dto.OrderItemRequest;
 import com.example.Order.Service.dto.OrderItemResponse;
+import com.example.Order.Service.dto.OrderPlacedEvent;
 import com.example.Order.Service.dto.OrderRequest;
 import com.example.Order.Service.dto.OrderResponse;
 import com.example.Order.Service.entity.DiningTable;
@@ -11,6 +12,7 @@ import com.example.Order.Service.entity.Order;
 import com.example.Order.Service.entity.OrderItem;
 import com.example.Order.Service.exception.BadRequestException;
 import com.example.Order.Service.exception.ResourceNotFoundException;
+import com.example.Order.Service.messaging.OrderEventProducer;
 import com.example.Order.Service.repository.DiningTableRepository;
 import com.example.Order.Service.repository.OrderRepository;
 import org.springframework.stereotype.Service;
@@ -24,15 +26,18 @@ public class OrderService {
     private final OrderRepository orderRepository;
     private final DiningTableRepository diningTableRepository;
     private final MenuClient menuClient;
+    private final OrderEventProducer orderEventProducer;
 
     public OrderService(
             OrderRepository orderRepository,
             DiningTableRepository diningTableRepository,
-            MenuClient menuClient
+            MenuClient menuClient,
+            OrderEventProducer orderEventProducer
     ) {
         this.orderRepository = orderRepository;
         this.diningTableRepository = diningTableRepository;
         this.menuClient = menuClient;
+        this.orderEventProducer = orderEventProducer;
     }
 
     public MenuItemResponse getMenuItem(Long menuItemId) {
@@ -107,7 +112,27 @@ public class OrderService {
         table.setStatus("OCCUPIED");
         diningTableRepository.save(table);
 
-        return toResponse(orderRepository.save(order));
+        Order saved = orderRepository.save(order);
+
+        try {
+            List<OrderPlacedEvent.OrderPlacedItem> eventItems = saved.getOrderItems().stream()
+                    .map(i -> new OrderPlacedEvent.OrderPlacedItem(
+                            i.getMenuItemId(),
+                            i.getItemName(),
+                            i.getQuantity()
+                    ))
+                    .toList();
+            orderEventProducer.publishOrderCreated(new OrderPlacedEvent(
+                    saved.getId(),
+                    table.getTableNumber(),
+                    saved.getCustomerName(),
+                    eventItems
+            ));
+        } catch (Exception ex) {
+            System.err.println("Không thể gửi sự kiện RabbitMQ order.created: " + ex.getMessage());
+        }
+
+        return toResponse(saved);
     }
 
     @Transactional
