@@ -1,108 +1,174 @@
 package com.example.Order.Service.service;
 
+import com.example.Order.Service.client.MenuClient;
+import com.example.Order.Service.dto.MenuItemResponse;
+import com.example.Order.Service.dto.OrderItemRequest;
+import com.example.Order.Service.dto.OrderItemResponse;
+import com.example.Order.Service.dto.OrderRequest;
+import com.example.Order.Service.dto.OrderResponse;
 import com.example.Order.Service.entity.DiningTable;
 import com.example.Order.Service.entity.Order;
 import com.example.Order.Service.entity.OrderItem;
+import com.example.Order.Service.exception.BadRequestException;
+import com.example.Order.Service.exception.ResourceNotFoundException;
 import com.example.Order.Service.repository.DiningTableRepository;
 import com.example.Order.Service.repository.OrderRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class OrderService {
 
     private final OrderRepository orderRepository;
     private final DiningTableRepository diningTableRepository;
+    private final MenuClient menuClient;
 
-    @Autowired
-    public OrderService(OrderRepository orderRepository, DiningTableRepository diningTableRepository) {
+    public OrderService(
+            OrderRepository orderRepository,
+            DiningTableRepository diningTableRepository,
+            MenuClient menuClient
+    ) {
         this.orderRepository = orderRepository;
         this.diningTableRepository = diningTableRepository;
+        this.menuClient = menuClient;
     }
 
-    public List<Order> getAllOrders(Long tableId, String status) {
-        if (tableId != null && status != null) {
-            return orderRepository.findByTableIdAndStatus(tableId, status.toUpperCase());
+    public MenuItemResponse getMenuItem(Long menuItemId) {
+        return menuClient.getById(menuItemId);
+    }
+
+    private OrderResponse toResponse(Order order) {
+        String tableNumber = diningTableRepository.findById(order.getTableId())
+                .map(DiningTable::getTableNumber)
+                .orElse("Bàn #" + order.getTableId());
+
+        List<OrderItemResponse> itemResponses = order.getOrderItems().stream()
+                .map(item -> new OrderItemResponse(
+                        item.getId(),
+                        item.getMenuItemId(),
+                        item.getItemName(),
+                        item.getUnitPrice(),
+                        item.getQuantity(),
+                        item.getSubtotal(),
+                        item.getNote()
+                ))
+                .toList();
+
+        return new OrderResponse(
+                order.getId(),
+                order.getTableId(),
+                tableNumber,
+                order.getCustomerName(),
+                order.getTotalAmount(),
+                order.getStatus(),
+                order.getNote(),
+                order.getCreatedAt(),
+                order.getUpdatedAt(),
+                itemResponses
+        );
+    }
+
+    public List<OrderResponse> getAllOrders(Long tableId, String status) {
+        List<Order> orders;
+        if (tableId != null && status != null && !status.trim().isEmpty()) {
+            orders = orderRepository.findByTableIdAndStatus(tableId, status.trim().toUpperCase());
         } else if (tableId != null) {
-            return orderRepository.findByTableId(tableId);
-        } else if (status != null) {
-            return orderRepository.findByStatus(status.toUpperCase());
+            orders = orderRepository.findByTableId(tableId);
+        } else if (status != null && !status.trim().isEmpty()) {
+            orders = orderRepository.findByStatus(status.trim().toUpperCase());
+        } else {
+            orders = orderRepository.findAll();
         }
-        return orderRepository.findAll();
+        return orders.stream().map(this::toResponse).toList();
     }
 
-    public Optional<Order> getOrderById(Long id) {
-        return orderRepository.findById(id);
+    public OrderResponse getOrderById(Long id) {
+        Order order = orderRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + id));
+        return toResponse(order);
     }
 
     @Transactional
-    public Order createOrder(Order order) {
-        // Kiểm tra bàn tồn tại
-        DiningTable table = diningTableRepository.findById(order.getTableId())
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy bàn với ID: " + order.getTableId()));
+    public OrderResponse createOrder(OrderRequest request) {
+        DiningTable table = diningTableRepository.findById(request.tableId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bàn với ID: " + request.tableId()));
 
-        // Tự động tính subtotal cho từng order item và tổng tiền totalAmount
-        double total = 0.0;
-        if (order.getOrderItems() != null) {
-            for (OrderItem item : order.getOrderItems()) {
-                item.setOrder(order);
-                double subtotal = item.getUnitPrice() * item.getQuantity();
-                item.setSubtotal(subtotal);
-                total += subtotal;
-            }
-        }
+        Order order = new Order();
+        order.setTableId(table.getId());
+        order.setCustomerName(request.customerName());
+        order.setNote(request.note());
+        order.setStatus("PENDING");
+
+        double total = populateOrderItems(order, request.items());
         order.setTotalAmount(total);
 
-        // Cập nhật trạng thái bàn sang OCCUPIED khi có khách mở đơn
         table.setStatus("OCCUPIED");
         diningTableRepository.save(table);
 
-        return orderRepository.save(order);
+        return toResponse(orderRepository.save(order));
     }
 
     @Transactional
-    public Order updateOrder(Long id, Order details) {
+    public OrderResponse updateOrder(Long id, OrderRequest request) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + id));
 
-        order.setCustomerName(details.getCustomerName());
-        order.setNote(details.getNote());
-        if (details.getStatus() != null) {
-            order.setStatus(details.getStatus().toUpperCase());
-        }
+        DiningTable table = diningTableRepository.findById(request.tableId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy bàn với ID: " + request.tableId()));
 
-        if (details.getOrderItems() != null) {
-            order.getOrderItems().clear();
-            double total = 0.0;
-            for (OrderItem item : details.getOrderItems()) {
-                item.setOrder(order);
-                double subtotal = item.getUnitPrice() * item.getQuantity();
-                item.setSubtotal(subtotal);
-                total += subtotal;
-                order.getOrderItems().add(item);
+        order.setTableId(table.getId());
+        order.setCustomerName(request.customerName());
+        order.setNote(request.note());
+
+        order.getOrderItems().clear();
+        double total = populateOrderItems(order, request.items());
+        order.setTotalAmount(total);
+
+        return toResponse(orderRepository.save(order));
+    }
+
+    private double populateOrderItems(Order order, List<OrderItemRequest> itemRequests) {
+        double total = 0.0;
+        for (OrderItemRequest itemReq : itemRequests) {
+            MenuItemResponse menuItem = menuClient.getById(itemReq.menuItemId());
+            if (menuItem == null) {
+                throw new ResourceNotFoundException("Không tìm thấy món với ID: " + itemReq.menuItemId());
             }
-            order.setTotalAmount(total);
-        }
+            if (Boolean.FALSE.equals(menuItem.isAvailable())) {
+                throw new BadRequestException("Món '" + menuItem.name() + "' hiện đang tạm hết hàng");
+            }
 
-        return orderRepository.save(order);
+            OrderItem orderItem = new OrderItem();
+            orderItem.setMenuItemId(menuItem.id());
+            orderItem.setItemName(menuItem.name());
+            orderItem.setUnitPrice(menuItem.price());
+            orderItem.setQuantity(itemReq.quantity());
+            orderItem.setNote(itemReq.note());
+
+            double subtotal = menuItem.price() * itemReq.quantity();
+            orderItem.setSubtotal(subtotal);
+            order.addOrderItem(orderItem);
+            total += subtotal;
+        }
+        return total;
     }
 
     @Transactional
-    public Order updateStatus(Long id, String status) {
+    public OrderResponse updateStatus(Long id, String status) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + id));
 
-        String upperStatus = status.toUpperCase();
+        String upperStatus = status.trim().toUpperCase();
         order.setStatus(upperStatus);
 
-        // Nếu đơn hàng đã hoàn tất (COMPLETED) hoặc bị hủy (CANCELLED), giải phóng bàn về AVAILABLE nếu không còn đơn đang chạy
         if ("COMPLETED".equals(upperStatus) || "CANCELLED".equals(upperStatus)) {
-            List<Order> activeOrders = orderRepository.findByTableIdAndStatus(order.getTableId(), "PENDING");
-            if (activeOrders.isEmpty() || (activeOrders.size() == 1 && activeOrders.get(0).getId().equals(order.getId()))) {
+            List<Order> pendingOrders = orderRepository.findByTableIdAndStatus(order.getTableId(), "PENDING");
+            List<Order> processingOrders = orderRepository.findByTableIdAndStatus(order.getTableId(), "PROCESSING");
+            boolean hasOtherActive = pendingOrders.stream().anyMatch(o -> !o.getId().equals(order.getId()))
+                    || processingOrders.stream().anyMatch(o -> !o.getId().equals(order.getId()));
+            if (!hasOtherActive) {
                 diningTableRepository.findById(order.getTableId()).ifPresent(t -> {
                     t.setStatus("AVAILABLE");
                     diningTableRepository.save(t);
@@ -110,12 +176,12 @@ public class OrderService {
             }
         }
 
-        return orderRepository.save(order);
+        return toResponse(orderRepository.save(order));
     }
 
     public void deleteOrder(Long id) {
         Order order = orderRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy đơn hàng với ID: " + id));
         orderRepository.delete(order);
     }
 }
