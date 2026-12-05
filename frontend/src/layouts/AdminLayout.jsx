@@ -20,6 +20,9 @@ export default function AdminLayout() {
         <NavLink to="/admin/orders" className={({ isActive }) => `admin-nav-link ${isActive ? "active" : ""}`}>
           🧾 Quản lý đơn hàng
         </NavLink>
+        <NavLink to="/admin/ingredients" className={({ isActive }) => `admin-nav-link ${isActive ? "active" : ""}`}>
+          📦 Kho nguyên liệu
+        </NavLink>
         <div style={{ marginTop: "auto", paddingTop: 20 }}>
           <NavLink to="/" className="admin-nav-link" style={{ background: "rgba(255,255,255,0.1)" }}>
             ← Về trang Khách hàng
