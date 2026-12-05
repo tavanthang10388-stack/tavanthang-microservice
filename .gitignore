@@ -2,6 +2,10 @@
 **/target/
 *.class
 
+# Frontend build & dependencies
+**/node_modules/
+**/dist/
+
 # Log files
 *.log
 **/logs/

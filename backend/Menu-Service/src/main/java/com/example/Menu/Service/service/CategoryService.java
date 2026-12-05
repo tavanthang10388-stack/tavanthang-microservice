@@ -1,54 +1,75 @@
 package com.example.Menu.Service.service;
 
+import com.example.Menu.Service.dto.CategoryRequest;
+import com.example.Menu.Service.dto.CategoryResponse;
 import com.example.Menu.Service.entity.Category;
+import com.example.Menu.Service.exception.ResourceNotFoundException;
 import com.example.Menu.Service.repository.CategoryRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CategoryService {
 
     private final CategoryRepository categoryRepository;
 
-    @Autowired
     public CategoryService(CategoryRepository categoryRepository) {
         this.categoryRepository = categoryRepository;
     }
 
-    public List<Category> getAllCategories() {
-        return categoryRepository.findAll();
+    private CategoryResponse toResponse(Category category) {
+        return new CategoryResponse(
+                category.getId(),
+                category.getName(),
+                category.getDescription(),
+                category.getActive(),
+                category.getCreatedAt(),
+                category.getUpdatedAt()
+        );
     }
 
-    public List<Category> getActiveCategories() {
-        return categoryRepository.findByActive(true);
+    public List<CategoryResponse> getAllCategories() {
+        return categoryRepository.findAll().stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Optional<Category> getCategoryById(Long id) {
-        return categoryRepository.findById(id);
+    public List<CategoryResponse> getActiveCategories() {
+        return categoryRepository.findByActive(true).stream()
+                .map(this::toResponse)
+                .toList();
     }
 
-    public Category createCategory(Category category) {
-        return categoryRepository.save(category);
-    }
-
-    public Category updateCategory(Long id, Category categoryDetails) {
+    public CategoryResponse getCategoryById(Long id) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy danh mục với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + id));
+        return toResponse(category);
+    }
 
-        category.setName(categoryDetails.getName());
-        category.setDescription(categoryDetails.getDescription());
-        if (categoryDetails.getActive() != null) {
-            category.setActive(categoryDetails.getActive());
+    public CategoryResponse createCategory(CategoryRequest request) {
+        Category category = new Category();
+        category.setName(request.name().trim());
+        category.setDescription(request.description());
+        category.setActive(request.active() != null ? request.active() : true);
+        return toResponse(categoryRepository.save(category));
+    }
+
+    public CategoryResponse updateCategory(Long id, CategoryRequest request) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + id));
+
+        category.setName(request.name().trim());
+        category.setDescription(request.description());
+        if (request.active() != null) {
+            category.setActive(request.active());
         }
-        return categoryRepository.save(category);
+        return toResponse(categoryRepository.save(category));
     }
 
     public void deleteCategory(Long id) {
         Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy danh mục với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + id));
         categoryRepository.delete(category);
     }
 }

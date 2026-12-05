@@ -2,11 +2,9 @@ package com.example.Menu.Service.repository;
 
 import com.example.Menu.Service.entity.MenuItem;
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
-@Repository
 public interface MenuItemRepository extends JpaRepository<MenuItem, Long> {
     List<MenuItem> findByCategoryId(Long categoryId);
     List<MenuItem> findByIsAvailable(Boolean isAvailable);

@@ -1,14 +1,15 @@
 package com.example.Menu.Service.service;
 
+import com.example.Menu.Service.dto.MenuItemRequest;
+import com.example.Menu.Service.dto.MenuItemResponse;
 import com.example.Menu.Service.entity.Category;
 import com.example.Menu.Service.entity.MenuItem;
+import com.example.Menu.Service.exception.ResourceNotFoundException;
 import com.example.Menu.Service.repository.CategoryRepository;
 import com.example.Menu.Service.repository.MenuItemRepository;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class MenuItemService {
@@ -16,69 +17,94 @@ public class MenuItemService {
     private final MenuItemRepository menuItemRepository;
     private final CategoryRepository categoryRepository;
 
-    @Autowired
     public MenuItemService(MenuItemRepository menuItemRepository, CategoryRepository categoryRepository) {
         this.menuItemRepository = menuItemRepository;
         this.categoryRepository = categoryRepository;
     }
 
-    public List<MenuItem> getAllMenuItems(Long categoryId, String search, Boolean isAvailable) {
+    private MenuItemResponse toResponse(MenuItem item) {
+        Long categoryId = item.getCategory() != null ? item.getCategory().getId() : null;
+        String categoryName = item.getCategory() != null ? item.getCategory().getName() : null;
+        return new MenuItemResponse(
+                item.getId(),
+                item.getName(),
+                item.getDescription(),
+                item.getPrice(),
+                item.getImageUrl(),
+                item.getIsAvailable(),
+                categoryId,
+                categoryName,
+                item.getCreatedAt(),
+                item.getUpdatedAt()
+        );
+    }
+
+    public List<MenuItemResponse> getAllMenuItems(Long categoryId, String search, Boolean isAvailable) {
+        List<MenuItem> items;
         if (categoryId != null && isAvailable != null) {
-            return menuItemRepository.findByCategoryIdAndIsAvailable(categoryId, isAvailable);
+            items = menuItemRepository.findByCategoryIdAndIsAvailable(categoryId, isAvailable);
         } else if (categoryId != null) {
-            return menuItemRepository.findByCategoryId(categoryId);
+            items = menuItemRepository.findByCategoryId(categoryId);
         } else if (isAvailable != null) {
-            return menuItemRepository.findByIsAvailable(isAvailable);
+            items = menuItemRepository.findByIsAvailable(isAvailable);
         } else if (search != null && !search.trim().isEmpty()) {
-            return menuItemRepository.findByNameContainingIgnoreCase(search.trim());
+            items = menuItemRepository.findByNameContainingIgnoreCase(search.trim());
+        } else {
+            items = menuItemRepository.findAll();
         }
-        return menuItemRepository.findAll();
+        return items.stream().map(this::toResponse).toList();
     }
 
-    public Optional<MenuItem> getMenuItemById(Long id) {
-        return menuItemRepository.findById(id);
+    public MenuItemResponse getMenuItemById(Long id) {
+        MenuItem item = menuItemRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món với ID: " + id));
+        return toResponse(item);
     }
 
-    public MenuItem createMenuItem(MenuItem menuItem) {
-        if (menuItem.getCategory() != null && menuItem.getCategory().getId() != null) {
-            Category category = categoryRepository.findById(menuItem.getCategory().getId())
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy danh mục với ID: " + menuItem.getCategory().getId()));
-            menuItem.setCategory(category);
-        }
-        return menuItemRepository.save(menuItem);
+    public MenuItemResponse createMenuItem(MenuItemRequest request) {
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + request.categoryId()));
+
+        MenuItem menuItem = new MenuItem();
+        menuItem.setName(request.name().trim());
+        menuItem.setDescription(request.description());
+        menuItem.setPrice(request.price());
+        menuItem.setImageUrl(request.imageUrl());
+        menuItem.setIsAvailable(request.isAvailable() != null ? request.isAvailable() : true);
+        menuItem.setCategory(category);
+
+        return toResponse(menuItemRepository.save(menuItem));
     }
 
-    public MenuItem updateMenuItem(Long id, MenuItem details) {
+    public MenuItemResponse updateMenuItem(Long id, MenuItemRequest request) {
         MenuItem menuItem = menuItemRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy món với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món với ID: " + id));
 
-        menuItem.setName(details.getName());
-        menuItem.setDescription(details.getDescription());
-        menuItem.setPrice(details.getPrice());
-        menuItem.setImageUrl(details.getImageUrl());
-        if (details.getIsAvailable() != null) {
-            menuItem.setIsAvailable(details.getIsAvailable());
+        Category category = categoryRepository.findById(request.categoryId())
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy danh mục với ID: " + request.categoryId()));
+
+        menuItem.setName(request.name().trim());
+        menuItem.setDescription(request.description());
+        menuItem.setPrice(request.price());
+        menuItem.setImageUrl(request.imageUrl());
+        if (request.isAvailable() != null) {
+            menuItem.setIsAvailable(request.isAvailable());
         }
+        menuItem.setCategory(category);
 
-        if (details.getCategory() != null && details.getCategory().getId() != null) {
-            Category category = categoryRepository.findById(details.getCategory().getId())
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy danh mục với ID: " + details.getCategory().getId()));
-            menuItem.setCategory(category);
-        }
-
-        return menuItemRepository.save(menuItem);
+        return toResponse(menuItemRepository.save(menuItem));
     }
 
-    public MenuItem updateAvailability(Long id, Boolean isAvailable) {
+    public MenuItemResponse updateAvailability(Long id, Boolean isAvailable) {
         MenuItem menuItem = menuItemRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy món với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món với ID: " + id));
         menuItem.setIsAvailable(isAvailable);
-        return menuItemRepository.save(menuItem);
+        return toResponse(menuItemRepository.save(menuItem));
     }
 
     public void deleteMenuItem(Long id) {
         MenuItem menuItem = menuItemRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy món với ID: " + id));
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy món với ID: " + id));
         menuItemRepository.delete(menuItem);
     }
 }
