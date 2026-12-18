@@ -20,6 +20,11 @@ public class RabbitMQConfig {
     public static final String INVENTORY_ORDER_QUEUE = "inventory.order.queue";
     public static final String ORDER_CREATED_ROUTING_KEY = "order.created";
 
+    // Lab 05: Exchange, Queue và Routing Key cho nghiệp vụ Payment -> Order
+    public static final String PAYMENT_EXCHANGE = "cafe.payment.exchange";
+    public static final String ORDER_PAYMENT_QUEUE = "order.payment.queue";
+    public static final String PAYMENT_COMPLETED_ROUTING_KEY = "payment.completed";
+
     @Bean
     public Queue emailQueue() {
         return new Queue(EMAIL_QUEUE, true);
@@ -40,6 +45,23 @@ public class RabbitMQConfig {
         return BindingBuilder.bind(inventoryOrderQueue)
                 .to(orderExchange)
                 .with(ORDER_CREATED_ROUTING_KEY);
+    }
+
+    @Bean
+    public DirectExchange paymentExchange() {
+        return new DirectExchange(PAYMENT_EXCHANGE, true, false);
+    }
+
+    @Bean
+    public Queue orderPaymentQueue() {
+        return new Queue(ORDER_PAYMENT_QUEUE, true);
+    }
+
+    @Bean
+    public Binding orderPaymentBinding(Queue orderPaymentQueue, DirectExchange paymentExchange) {
+        return BindingBuilder.bind(orderPaymentQueue)
+                .to(paymentExchange)
+                .with(PAYMENT_COMPLETED_ROUTING_KEY);
     }
 
     @Bean

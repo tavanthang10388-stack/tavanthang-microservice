@@ -10,6 +10,8 @@ import com.example.Inventory.Service.exception.BadRequestException;
 import com.example.Inventory.Service.exception.ResourceNotFoundException;
 import com.example.Inventory.Service.repository.IngredientRepository;
 import com.example.Inventory.Service.repository.StockTransactionRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -19,6 +21,7 @@ import java.util.Optional;
 @Service
 public class IngredientService {
 
+    private static final Logger log = LoggerFactory.getLogger(IngredientService.class);
     private final IngredientRepository ingredientRepository;
     private final StockTransactionRepository transactionRepository;
 
@@ -100,7 +103,13 @@ public class IngredientService {
     @Transactional
     public void processOrderPlaced(OrderPlacedEvent event) {
         if (event == null || event.orderId() == null || event.items() == null || event.items().isEmpty()) {
-            System.err.println("InventoryConsumer - Dữ liệu OrderPlacedEvent không hợp lệ, bỏ qua.");
+            log.warn("InventoryConsumer - Dữ liệu OrderPlacedEvent không hợp lệ, bỏ qua.");
+            return;
+        }
+
+        // Cơ chế tránh xử lý trùng lặp Message (Idempotency)
+        if (transactionRepository.existsByOrderId(event.orderId())) {
+            log.info("InventoryConsumer - Đơn #{} đã được xuất kho trước đó, bỏ qua trùng lặp.", event.orderId());
             return;
         }
 
