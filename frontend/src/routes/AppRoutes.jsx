@@ -11,6 +11,7 @@ import MenuItemAdminPage from "../pages/admin/MenuItemAdminPage";
 import TableAdminPage from "../pages/admin/TableAdminPage";
 import OrderAdminPage from "../pages/admin/OrderAdminPage";
 import IngredientAdminPage from "../pages/admin/IngredientAdminPage";
+import PaymentAdminPage from "../pages/admin/PaymentAdminPage";
 
 export default function AppRoutes() {
   return (
@@ -29,6 +30,7 @@ export default function AppRoutes() {
         <Route path="tables" element={<TableAdminPage />} />
         <Route path="orders" element={<OrderAdminPage />} />
         <Route path="ingredients" element={<IngredientAdminPage />} />
+        <Route path="payments" element={<PaymentAdminPage />} />
       </Route>
 
       <Route path="*" element={<Navigate to="/" replace />} />

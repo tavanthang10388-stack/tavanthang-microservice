@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { orderService } from "../../services/orderService";
+import { paymentService } from "../../services/paymentService";
+import { extractApiError } from "../../utils/errorHelper";
 import { getOrderStatusLabel } from "../../utils/statusLabel";
 
 const STATUS_BADGE = {
@@ -11,7 +13,9 @@ const STATUS_BADGE = {
 
 export default function OrderTrackingPage() {
   const [orders, setOrders] = useState([]);
+  const [payingOrderId, setPayingOrderId] = useState(null);
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
 
   async function loadOrders() {
     try {
@@ -25,6 +29,25 @@ export default function OrderTrackingPage() {
   useEffect(() => {
     loadOrders();
   }, []);
+
+  async function handleQuickPay(order) {
+    setError("");
+    setSuccess("");
+    try {
+      setPayingOrderId(order.id);
+      await paymentService.create({
+        orderId: order.id,
+        paymentMethod: "BANK_TRANSFER",
+        note: "Khách thanh toán qua QR"
+      });
+      setSuccess(`Thanh toán đơn #${order.id} thành công!`);
+      setTimeout(loadOrders, 400);
+    } catch (err) {
+      setError(extractApiError(err, "Không thể thanh toán đơn hàng (kiểm tra Payment Service 8084)."));
+    } finally {
+      setPayingOrderId(null);
+    }
+  }
 
   const formatPrice = (value) =>
     new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(value || 0);
@@ -40,6 +63,7 @@ export default function OrderTrackingPage() {
       </div>
 
       {error && <div className="alert-error">{error}</div>}
+      {success && <div className="alert-success">{success}</div>}
 
       <div className="grid-2">
         {orders.map((order) => (
@@ -64,9 +88,20 @@ export default function OrderTrackingPage() {
                 </div>
               ))}
             </div>
-            <div style={{ display: "flex", justifyContent: "space-between", paddingTop: 8, borderTop: "1px solid var(--border)" }}>
-              <strong>Tổng tiền</strong>
-              <strong className="price">{formatPrice(order.totalAmount)}</strong>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", paddingTop: 8, borderTop: "1px solid var(--border)" }}>
+              <div>
+                <strong>Tổng tiền: </strong>
+                <strong className="price">{formatPrice(order.totalAmount)}</strong>
+              </div>
+              {(order.status === "PENDING" || order.status === "PROCESSING") && (
+                <button
+                  className="btn btn-primary btn-sm"
+                  disabled={payingOrderId === order.id}
+                  onClick={() => handleQuickPay(order)}
+                >
+                  {payingOrderId === order.id ? "Đang xử lý..." : "💳 Thanh toán QR"}
+                </button>
+              )}
             </div>
           </div>
         ))}
