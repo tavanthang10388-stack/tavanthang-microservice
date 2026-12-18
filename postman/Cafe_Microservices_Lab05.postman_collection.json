@@ -1,0 +1,110 @@
+{
+  "info": {
+    "name": "Cafe Microservices - Lab 05 (Ta Van Thang)",
+    "description": "Postman Collection kiem thu 4 Microservices: Menu (8081), Order (8082), Inventory (8083), Payment (8084)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. Menu Service (8081)",
+      "item": [
+        {
+          "name": "GET Danh muc",
+          "request": { "method": "GET", "url": "http://localhost:8081/api/categories" }
+        },
+        {
+          "name": "POST Them danh muc",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Sinh tố\",\n  \"description\": \"Sinh tố trái cây tươi\",\n  \"active\": true\n}" },
+            "url": "http://localhost:8081/api/categories"
+          }
+        },
+        {
+          "name": "GET Thuc don (tim kiem & loc)",
+          "request": { "method": "GET", "url": "http://localhost:8081/api/menu-items?isAvailable=true" }
+        },
+        {
+          "name": "GET Chi tiet mon #1",
+          "request": { "method": "GET", "url": "http://localhost:8081/api/menu-items/1" }
+        }
+      ]
+    },
+    {
+      "name": "2. Order Service (8082)",
+      "item": [
+        {
+          "name": "GET Danh sach ban",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/tables" }
+        },
+        {
+          "name": "GET Test RestClient sang Menu Service",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/orders/menu-item/1" }
+        },
+        {
+          "name": "POST Dat mon (RestClient + RabbitMQ)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"tableId\": 1,\n  \"customerName\": \"Anh Nam\",\n  \"note\": \"Ít đá\",\n  \"items\": [\n    { \"menuItemId\": 1, \"quantity\": 2, \"note\": \"50% đường\" }\n  ]\n}" },
+            "url": "http://localhost:8082/api/orders"
+          }
+        },
+        {
+          "name": "GET Danh sach don hang",
+          "request": { "method": "GET", "url": "http://localhost:8082/api/orders" }
+        },
+        {
+          "name": "POST Demo RabbitMQ EmailMessage",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"to\": \"khachhang@gmail.com\",\n  \"subject\": \"Xac nhan don cafe\",\n  \"content\": \"Don cua ban dang duoc pha che\"\n}" },
+            "url": "http://localhost:8082/api/demo/order"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Inventory Service (8083)",
+      "item": [
+        {
+          "name": "GET Danh sach nguyen lieu",
+          "request": { "method": "GET", "url": "http://localhost:8083/api/ingredients" }
+        },
+        {
+          "name": "GET Lich su xuat kho RabbitMQ",
+          "request": { "method": "GET", "url": "http://localhost:8083/api/ingredients/transactions" }
+        },
+        {
+          "name": "POST Them nguyen lieu",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Siro Đào\",\n  \"unit\": \"ml\",\n  \"stockQuantity\": 2000,\n  \"minThreshold\": 200\n}" },
+            "url": "http://localhost:8083/api/ingredients"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Payment Service (8084)",
+      "item": [
+        {
+          "name": "POST Thanh toan don #1 (RestClient + RabbitMQ)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"orderId\": 1,\n  \"paymentMethod\": \"BANK_TRANSFER\",\n  \"note\": \"Thanh toán chuyển khoản QR\"\n}" },
+            "url": "http://localhost:8084/api/payments"
+          }
+        },
+        {
+          "name": "GET Danh sach thanh toan",
+          "request": { "method": "GET", "url": "http://localhost:8084/api/payments" }
+        }
+      ]
+    }
+  ]
+}
