@@ -20,6 +20,12 @@ public class DataSeeder implements CommandLineRunner {
         this.menuItemRepository = menuItemRepository;
     }
 
+    private MenuItem buildItem(String name, String desc, Double price, String imageUrl, Category category) {
+        MenuItem item = new MenuItem(name, desc, price, category);
+        item.setImageUrl(imageUrl);
+        return item;
+    }
+
     @Override
     public void run(String... args) {
         if (categoryRepository.count() == 0) {
@@ -31,16 +37,16 @@ public class DataSeeder implements CommandLineRunner {
 
             if (menuItemRepository.count() == 0) {
                 menuItemRepository.saveAll(List.of(
-                        new MenuItem("Cà phê sữa đá", "Cà phê phin đậm đà hòa quyện sữa đặc", 29000.0, coffee),
-                        new MenuItem("Cà phê đen đá", "Cà phê rang xay nguyên chất truyền thống", 25000.0, coffee),
-                        new MenuItem("Bạc xỉu", "Nhiều sữa béo ngậy cùng hương cà phê dịu nhẹ", 32000.0, coffee),
-                        new MenuItem("Trà sữa trân châu đường đen", "Sữa tươi thanh trùng kết hợp trân châu đường đen dẻo", 45000.0, milkTea),
-                        new MenuItem("Trà sữa Ô Long nướng", "Hương trà Ô Long rang thơm nồng, ít ngọt", 42000.0, milkTea),
-                        new MenuItem("Trà đào cam sả", "Trà đen ủ lạnh cùng đào miếng, cam vàng và sả thơm", 45000.0, fruitTea),
-                        new MenuItem("Trà vải hoa hồng", "Vị vải ngọt thanh hòa quyện hương hoa hồng dịu nhẹ", 42000.0, fruitTea),
-                        new MenuItem("Matcha đá xay", "Bột trà xanh Nhật Bản xay mịn cùng kem tươi", 52000.0, iceBlended),
-                        new MenuItem("Chocolate đá xay", "Socola Bỉ đậm vị phủ lớp kem whipping béo mịn", 52000.0, iceBlended),
-                        new MenuItem("Bánh Tiramisu", "Bánh mềm thơm hương cacao và cà phê Espresso", 38000.0, pastry)
+                        buildItem("Cà phê sữa đá", "Cà phê phin đậm đà hòa quyện sữa đặc", 29000.0, "/images/menu/ca-phe-sua-da.svg", coffee),
+                        buildItem("Cà phê đen đá", "Cà phê rang xay nguyên chất truyền thống", 25000.0, "/images/menu/ca-phe-den-da.svg", coffee),
+                        buildItem("Bạc xỉu", "Nhiều sữa béo ngậy cùng hương cà phê dịu nhẹ", 32000.0, "/images/menu/bac-xiu.svg", coffee),
+                        buildItem("Trà sữa trân châu đường đen", "Sữa tươi thanh trùng kết hợp trân châu đường đen dẻo", 45000.0, "/images/menu/tra-sua-tran-chau.svg", milkTea),
+                        buildItem("Trà sữa Ô Long nướng", "Hương trà Ô Long rang thơm nồng, ít ngọt", 42000.0, "/images/menu/tra-sua-olong.svg", milkTea),
+                        buildItem("Trà đào cam sả", "Trà đen ủ lạnh cùng đào miếng, cam vàng và sả thơm", 45000.0, "/images/menu/tra-dao-cam-sa.svg", fruitTea),
+                        buildItem("Trà vải hoa hồng", "Vị vải ngọt thanh hòa quyện hương hoa hồng dịu nhẹ", 42000.0, "/images/menu/tra-vai-hoa-hong.svg", fruitTea),
+                        buildItem("Matcha đá xay", "Bột trà xanh Nhật Bản xay mịn cùng kem tươi", 52000.0, "/images/menu/matcha-da-xay.svg", iceBlended),
+                        buildItem("Chocolate đá xay", "Socola Bỉ đậm vị phủ lớp kem whipping béo mịn", 52000.0, "/images/menu/chocolate-da-xay.svg", iceBlended),
+                        buildItem("Bánh Tiramisu", "Bánh mềm thơm hương cacao và cà phê Espresso", 38000.0, "/images/menu/banh-tiramisu.svg", pastry)
                 ));
             }
         }
