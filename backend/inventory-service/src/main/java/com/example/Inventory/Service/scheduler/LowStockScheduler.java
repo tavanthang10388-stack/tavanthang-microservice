@@ -26,7 +26,7 @@ public class LowStockScheduler {
                 .filter(i -> i.getStockQuantity() <= i.getMinThreshold())
                 .toList();
         if (!lowStock.isEmpty()) {
-            String names = lowStock.stream().map(Ingredient::getName).reduce((a, b) -> a + ", " + b).orElse("");
+            String names = lowStock.stream().map(ing -> ing.getName()).reduce((a, b) -> a + ", " + b).orElse("");
             log.warn("[Scheduler] Cảnh báo {} nguyên liệu sắp hết hàng: {}", lowStock.size(), names);
         }
     }

@@ -46,7 +46,7 @@ public class OrderService {
 
     private OrderResponse toResponse(Order order) {
         String tableNumber = diningTableRepository.findById(order.getTableId())
-                .map(DiningTable::getTableNumber)
+                .map(table -> table.getTableNumber())
                 .orElse("Bàn #" + order.getTableId());
 
         List<OrderItemResponse> itemResponses = order.getOrderItems().stream()
