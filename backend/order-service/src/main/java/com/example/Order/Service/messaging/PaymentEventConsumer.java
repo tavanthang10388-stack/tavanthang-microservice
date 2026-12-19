@@ -19,6 +19,7 @@ public class PaymentEventConsumer {
         this.orderService = orderService;
     }
 
+    // [BAT DONG BO - RABBITMQ CONSUMER] Nhan su kien payment.completed -> cap nhat don COMPLETED & giai phong ban
     @RabbitListener(queues = RabbitMQConfig.ORDER_PAYMENT_QUEUE)
     public void handlePaymentCompleted(PaymentCompletedEvent event) {
         if (event == null || event.orderId() == null) {

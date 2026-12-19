@@ -19,7 +19,7 @@ public class LowStockScheduler {
         this.ingredientRepository = ingredientRepository;
     }
 
-    // Chạy định kỳ mỗi 5 phút để cảnh báo nguyên liệu sắp hết
+    // [TAC VU DINH KY - @SCHEDULED] Chay moi 5 phut canh bao nguyen lieu sap het & ghi log SLF4J
     @Scheduled(fixedRate = 300000)
     public void checkLowStockIngredients() {
         List<Ingredient> lowStock = ingredientRepository.findAll().stream()

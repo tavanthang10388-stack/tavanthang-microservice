@@ -16,7 +16,7 @@ public class OrderSummaryScheduler {
         this.orderRepository = orderRepository;
     }
 
-    // Chạy định kỳ mỗi 5 phút để thống kê đơn đang chờ xử lý
+    // [TAC VU DINH KY - @SCHEDULED] Chay moi 5 phut thong ke don chua hoan tat & ghi log SLF4J
     @Scheduled(fixedRate = 300000)
     public void reportPendingOrders() {
         int pendingCount = orderRepository.findByStatus("PENDING").size();

@@ -15,6 +15,7 @@ public class AsyncDemoController {
         this.emailProducer = emailProducer;
     }
 
+    // [DEMO BAT DONG BO - RABBITMQ] Nhan request (~1s) roi day EmailMessage vao email.queue xu ly duoi nen (khong gui mail that)
     @PostMapping("/order")
     public String createDemoOrder(@Valid @RequestBody(required = false) EmailMessage request) throws InterruptedException {
         System.out.println("Bắt đầu đặt hàng");

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+// [SERVICE DOC LAP] Menu Service (Port 8081, DB: menu_db) - Khong goi API service khac, khong dung RabbitMQ
 @RestController
 @RequestMapping("/api/menu-items")
 public class MenuItemController {

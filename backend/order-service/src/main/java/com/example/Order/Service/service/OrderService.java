@@ -114,6 +114,7 @@ public class OrderService {
 
         Order saved = orderRepository.save(order);
 
+        // [BAT DONG BO - RABBITMQ] Gui su kien order.created sang Inventory Service de tru kho tu dong
         try {
             List<OrderPlacedEvent.OrderPlacedItem> eventItems = saved.getOrderItems().stream()
                     .map(i -> new OrderPlacedEvent.OrderPlacedItem(
@@ -157,6 +158,7 @@ public class OrderService {
     private double populateOrderItems(Order order, List<OrderItemRequest> itemRequests) {
         double total = 0.0;
         for (OrderItemRequest itemReq : itemRequests) {
+            // [DONG BO - RESTCLIENT] Goi Menu Service (8081) kiem tra mon con phuc vu & lay don gia
             MenuItemResponse menuItem = menuClient.getById(itemReq.menuItemId());
             if (menuItem == null) {
                 throw new ResourceNotFoundException("Không tìm thấy món với ID: " + itemReq.menuItemId());

@@ -75,7 +75,7 @@ public class PaymentService {
             throw new BadRequestException("Đơn hàng #" + request.orderId() + " đã được thanh toán trước đó");
         }
 
-        // Gọi Order Service đồng bộ qua RestClient để kiểm tra đơn hàng và lấy số tiền chính xác
+        // [DONG BO - RESTCLIENT] Goi Order Service (8082) kiem tra don hop le & lay tong tien chinh xac
         OrderDto order = orderClient.getOrderById(request.orderId());
         if (order == null) {
             throw new ResourceNotFoundException("Không tìm thấy đơn hàng #" + request.orderId());
@@ -101,7 +101,7 @@ public class PaymentService {
         Payment saved = paymentRepository.save(payment);
         log.info("Đã thanh toán đơn #{} số tiền {} qua {}", saved.getOrderId(), saved.getAmount(), saved.getPaymentMethod());
 
-        // Gửi sự kiện bất đồng bộ qua RabbitMQ để Order Service cập nhật đơn COMPLETED & giải phóng bàn
+        // [BAT DONG BO - RABBITMQ] Gui su kien payment.completed de Order Service cap nhat COMPLETED & giai phong ban
         try {
             paymentEventProducer.publishPaymentCompleted(new PaymentCompletedEvent(
                     saved.getId(),

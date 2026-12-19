@@ -107,7 +107,7 @@ public class IngredientService {
             return;
         }
 
-        // Cơ chế tránh xử lý trùng lặp Message (Idempotency)
+        // [CHONG TRUNG LAP - IDEMPOTENCY] Kiem tra don hang da xuat kho chua truoc khi tru ton kho
         if (transactionRepository.existsByOrderId(event.orderId())) {
             log.info("InventoryConsumer - Đơn #{} đã được xuất kho trước đó, bỏ qua trùng lặp.", event.orderId());
             return;

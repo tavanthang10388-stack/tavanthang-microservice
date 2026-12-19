@@ -15,6 +15,7 @@ public class OrderEventConsumer {
         this.ingredientService = ingredientService;
     }
 
+    // [BAT DONG BO - RABBITMQ CONSUMER] Lang nghe queue inventory.order.queue khi co don hang moi
     @RabbitListener(queues = RabbitMQConfig.INVENTORY_ORDER_QUEUE)
     public void handleOrderCreated(OrderPlacedEvent event) {
         System.out.println("InventoryConsumer - Nhận sự kiện order.created cho đơn #" + (event != null ? event.orderId() : "null"));
