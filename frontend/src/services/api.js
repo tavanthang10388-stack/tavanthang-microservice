@@ -1,25 +1,24 @@
 import axios from "axios";
 
-// Kết nối Menu Service (Port 8081)
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
+
+// Tat ca cac Microservice deu di qua API Gateway (Port 8080)
 export const menuApi = axios.create({
-  baseURL: import.meta.env.VITE_MENU_API_URL || "http://localhost:8081/api",
+  baseURL: API_URL,
   timeout: 10000
 });
 
-// Kết nối Order Service (Port 8082)
 export const orderApi = axios.create({
-  baseURL: import.meta.env.VITE_ORDER_API_URL || "http://localhost:8082/api",
+  baseURL: API_URL,
   timeout: 10000
 });
 
-// Kết nối Inventory Service (Port 8083)
 export const inventoryApi = axios.create({
-  baseURL: import.meta.env.VITE_INVENTORY_API_URL || "http://localhost:8083/api",
+  baseURL: API_URL,
   timeout: 10000
 });
 
-// Kết nối Payment Service (Port 8084)
 export const paymentApi = axios.create({
-  baseURL: import.meta.env.VITE_PAYMENT_API_URL || "http://localhost:8084/api",
+  baseURL: API_URL,
   timeout: 10000
 });
