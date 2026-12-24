@@ -12,8 +12,16 @@ public class InstanceController {
     @Value("${server.port}")
     private String port;
 
+    @Value("${app.message:Welcome to Menu Service}")
+    private String message;
+
     @GetMapping("/instance")
     public String getInstance() {
         return "Menu Service - Port: " + port;
+    }
+
+    @GetMapping("/message")
+    public String getMessage() {
+        return message;
     }
 }
