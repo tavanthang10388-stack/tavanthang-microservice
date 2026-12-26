@@ -51,7 +51,7 @@ export default function ClientLayout() {
       </main>
 
       <footer className="footer">
-        Hệ thống Quản lý Quán Cà Phê &amp; Trà Sữa – Spring Boot Microservices &amp; ReactJS (Lab 05)
+        Hệ thống Quản lý Quán Cà Phê &amp; Trà Sữa – Spring Boot Microservices &amp; ReactJS
       </footer>
     </div>
   );

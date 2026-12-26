@@ -1,4 +1,4 @@
-// Mock Authentication tập trung phục vụ phát triển & kiểm thử nghiệp vụ (Lab 05)
+// Mock Authentication tập trung phục vụ phát triển & kiểm thử nghiệp vụ
 export const MOCK_USERS = {
   admin: {
     id: 1,
