@@ -1,37 +1,10 @@
-const DEFAULT_MENU_IMAGES = {
-  "cà phê sữa đá": "/images/menu/ca-phe-sua-da.jpg",
-  "cà phê đen đá": "/images/menu/ca-phe-den-da.jpg",
-  "bạc xỉu": "/images/menu/bac-xiu.jpg",
-  "trà sữa trân châu đường đen": "/images/menu/tra-sua-tran-chau.jpg",
-  "trà sữa ô long nướng": "/images/menu/tra-sua-olong.jpg",
-  "trà đào cam sả": "/images/menu/tra-dao-cam-sa.jpg",
-  "trà vải hoa hồng": "/images/menu/tra-vai-hoa-hong.jpg",
-  "matcha đá xay": "/images/menu/matcha-da-xay.jpg",
-  "chocolate đá xay": "/images/menu/chocolate-da-xay.jpg",
-  "bánh tiramisu": "/images/menu/banh-tiramisu.jpg"
-};
-
-function resolveImage(item) {
-  if (item.imageUrl && item.imageUrl.trim() !== "") {
-    return item.imageUrl.replace(/\.svg$/i, ".jpg");
-  }
-  const key = (item.name || "").trim().toLowerCase();
-  if (DEFAULT_MENU_IMAGES[key]) {
-    return DEFAULT_MENU_IMAGES[key];
-  }
-  if (key.includes("trà sữa")) return "/images/menu/tra-sua-tran-chau.jpg";
-  if (key.includes("trà")) return "/images/menu/tra-dao-cam-sa.jpg";
-  if (key.includes("matcha")) return "/images/menu/matcha-da-xay.jpg";
-  if (key.includes("chocolate")) return "/images/menu/chocolate-da-xay.jpg";
-  if (key.includes("bánh")) return "/images/menu/banh-tiramisu.jpg";
-  return "/images/menu/ca-phe-sua-da.jpg";
-}
+import { resolveMenuImage } from "../utils/menuImage";
 
 export default function MenuItemCard({ item, onAdd }) {
   const formatPrice = (value) =>
     new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(value || 0);
 
-  const imgSrc = resolveImage(item);
+  const imgSrc = resolveMenuImage(item);
 
   return (
     <div className="menu-card">

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { categoryService } from "../../services/categoryService";
 import { menuItemService } from "../../services/menuItemService";
 import { extractApiError } from "../../utils/errorHelper";
+import { MENU_IMAGE_OPTIONS, resolveMenuImage } from "../../utils/menuImage";
 
 export default function MenuItemAdminPage() {
   const [items, setItems] = useState([]);
@@ -80,7 +81,7 @@ export default function MenuItemAdminPage() {
     setPrice(item.price ?? "");
     setCategoryId(item.categoryId ?? "");
     setDescription(item.description || "");
-    setImageUrl(item.imageUrl || "");
+    setImageUrl(resolveMenuImage(item));
     setIsAvailable(Boolean(item.isAvailable));
     setError("");
     setSuccess("");
@@ -143,10 +144,25 @@ export default function MenuItemAdminPage() {
               </select>
             </div>
           </div>
-          <div className="grid-2">
+          <div className="grid-3">
+            <div className="form-group">
+              <label>Chọn ảnh có sẵn</label>
+              <select
+                className="input"
+                value={MENU_IMAGE_OPTIONS.some((o) => o.value === imageUrl) ? imageUrl : ""}
+                onChange={(e) => {
+                  if (e.target.value) setImageUrl(e.target.value);
+                }}
+              >
+                <option value="">-- Chọn ảnh từ thư viện --</option>
+                {MENU_IMAGE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>{opt.label}</option>
+                ))}
+              </select>
+            </div>
             <div className="form-group">
               <label>URL hình ảnh</label>
-              <input className="input" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="https://..." />
+              <input className="input" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} placeholder="/images/menu/... hoặc https://..." />
             </div>
             <div className="form-group">
               <label>Trạng thái phục vụ</label>
@@ -156,6 +172,16 @@ export default function MenuItemAdminPage() {
               </select>
             </div>
           </div>
+          {imageUrl && (
+            <div style={{ marginBottom: 12, display: "flex", alignItems: "center", gap: 12 }}>
+              <img
+                src={imageUrl}
+                alt="Xem trước"
+                style={{ width: 72, height: 54, objectFit: "cover", borderRadius: 8, border: "1px solid var(--border)" }}
+              />
+              <span style={{ fontSize: "0.84rem", color: "var(--text-muted)" }}>Xem trước hình ảnh món</span>
+            </div>
+          )}
           <div className="form-group">
             <label>Mô tả món</label>
             <input className="input" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Mô tả hương vị..." />
@@ -174,6 +200,7 @@ export default function MenuItemAdminPage() {
           <thead>
             <tr>
               <th>ID</th>
+              <th>Hình ảnh</th>
               <th>Tên món</th>
               <th>Danh mục</th>
               <th>Giá bán</th>
@@ -185,6 +212,13 @@ export default function MenuItemAdminPage() {
             {items.map((item) => (
               <tr key={item.id}>
                 <td>#{item.id}</td>
+                <td>
+                  <img
+                    src={resolveMenuImage(item)}
+                    alt={item.name}
+                    style={{ width: 56, height: 42, objectFit: "cover", borderRadius: 6, border: "1px solid var(--border)" }}
+                  />
+                </td>
                 <td><strong>{item.name}</strong></td>
                 <td>{item.categoryName}</td>
                 <td>{formatPrice(item.price)}</td>
