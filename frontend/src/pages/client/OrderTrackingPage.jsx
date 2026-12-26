@@ -57,7 +57,7 @@ export default function OrderTrackingPage() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 18 }}>
         <div>
           <h1 style={{ fontSize: "1.5rem" }}>Theo dõi đơn gọi món</h1>
-          <p style={{ color: "var(--text-muted)" }}>Danh sách phiếu gọi món hiện tại từ Order Service</p>
+          <p style={{ color: "var(--text-muted)" }}>Danh sách phiếu gọi món hiện tại của quán</p>
         </div>
         <button className="btn btn-secondary" onClick={loadOrders}>🔄 Làm mới</button>
       </div>

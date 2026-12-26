@@ -52,7 +52,7 @@ export default function PaymentAdminPage() {
         paymentMethod,
         note: note.trim()
       });
-      setSuccess(`Thanh toán đơn #${orderId} thành công! Order Service sẽ tự cập nhật hoàn thành & giải phóng bàn.`);
+      setSuccess(`Thanh toán đơn #${orderId} thành công! Đơn hàng đã được hoàn tất & giải phóng bàn.`);
       setOrderId("");
       setNote("");
       loadData();
@@ -85,7 +85,7 @@ export default function PaymentAdminPage() {
         <div>
           <h1 style={{ fontSize: "1.5rem" }}>Quản lý thanh toán &amp; hóa đơn</h1>
           <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-            Kiểm tra đơn từ Order Service (RestClient) và gửi sự kiện hoàn tất đơn (RabbitMQ)
+            Xác nhận thanh toán hóa đơn và tự động giải phóng bàn phục vụ
           </p>
         </div>
         <button className="btn btn-secondary" onClick={loadData}>🔄 Làm mới</button>

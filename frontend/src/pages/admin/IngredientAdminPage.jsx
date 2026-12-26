@@ -96,7 +96,7 @@ export default function IngredientAdminPage() {
         <div>
           <h1 style={{ fontSize: "1.5rem" }}>Quản lý kho nguyên liệu</h1>
           <p style={{ color: "var(--text-muted)", fontSize: "0.9rem" }}>
-            Tự động trừ tồn kho khi có đơn hàng mới từ Order Service qua RabbitMQ
+            Theo dõi tồn kho và tự động trừ nguyên liệu khi có đơn hàng mới
           </p>
         </div>
         <button className="btn btn-secondary" onClick={loadData}>🔄 Làm mới</button>
@@ -173,7 +173,7 @@ export default function IngredientAdminPage() {
       </div>
 
       <div className="card table-wrap">
-        <h2 style={{ fontSize: "1.1rem", marginBottom: 12 }}>Lịch sử xuất kho tự động (RabbitMQ)</h2>
+        <h2 style={{ fontSize: "1.1rem", marginBottom: 12 }}>Lịch sử xuất kho tự động</h2>
         <table className="data-table">
           <thead>
             <tr>

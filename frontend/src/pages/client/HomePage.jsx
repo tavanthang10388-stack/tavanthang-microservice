@@ -30,8 +30,7 @@ export default function HomePage() {
       <section className="hero">
         <h1>Hương vị cà phê nguyên bản &amp; trà sữa tươi mỗi ngày</h1>
         <p>
-          Chọn bàn, tùy chỉnh món yêu thích và gửi phiếu gọi món trực tiếp tới quầy pha chế
-          thông qua hệ thống Spring Boot Microservices.
+          Chọn bàn, tùy chỉnh món yêu thích và gửi phiếu gọi món trực tiếp tới quầy pha chế nhanh chóng.
         </p>
         <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginTop: 6 }}>
           <Link to="/menu" className="btn btn-primary">

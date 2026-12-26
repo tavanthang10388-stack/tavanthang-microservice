@@ -49,7 +49,7 @@ export default function DashboardPage() {
     <div>
       <h1 style={{ fontSize: "1.6rem", marginBottom: 6 }}>Tổng quan quản trị</h1>
       <p style={{ color: "var(--text-muted)", marginBottom: 22 }}>
-        Thống kê dữ liệu thời gian thực từ Menu Service (8081) và Order Service (8082)
+        Thống kê hoạt động kinh doanh theo thời gian thực
       </p>
 
       {error && <div className="alert-error">{error}</div>}

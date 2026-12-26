@@ -132,7 +132,7 @@ export default function MenuListPage() {
       <div style={{ marginBottom: 20 }}>
         <h1 style={{ fontSize: "1.6rem", marginBottom: 6 }}>Thực đơn quán &amp; Đặt món</h1>
         <p style={{ color: "var(--text-muted)" }}>
-          Chọn món bên trái, chọn bàn và xác nhận phiếu gọi món bên phải (giao tiếp Order Service → Menu Service).
+          Chọn món bên trái, chọn bàn và xác nhận phiếu gọi món bên phải.
         </p>
       </div>
 
